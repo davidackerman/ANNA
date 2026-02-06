@@ -1,0 +1,18 @@
+[project]
+name = "anna"
+version = "0.1.0"
+description = "ANNA: Agentic Neuroglancer Navigation Annotator"
+authors = ["Ackermand <ackermand@hhmi.org>"]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = ">=3.11"
+scipy = "*"
+google-cloud-aiplatform = "*"
+numpy = "*"
+jupyterlab = "*"
+
+[pypi-dependencies]
+neuroglancer = "*"
+playwright = "*"

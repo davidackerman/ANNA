@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# Pixi
+.pixi/
+pixi.lock
+
+# IDE
+.vscode/
+.idea/
+
+# Neuroglancer / Data
+*.json
+!audit_log.json
+!manifest.json
+neurgolancer-token
+
+# Jupyter
+.ipynb_checkpoints

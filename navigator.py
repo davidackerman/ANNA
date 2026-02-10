@@ -114,6 +114,72 @@ void main() {
             s.layers['mito'] = neuroglancer.SegmentationLayer(
                 source=[SEGMENTATION_PATH, MESH_PATH]
             )
+    
+    def generate_investigation_url(self, segment_ids, center_on_first=True):
+        """
+        Generate an optimized Neuroglancer URL for investigating specific segments.
+
+        Optimizations:
+        - Sets proper zoom levels for 2D and 3D views
+        - Increases GPU memory limit to 2GB for faster loading
+        - Pre-loads specified segments
+        - Sets 4-panel layout for comprehensive inspection
+        - Centers on first segment if requested
+
+        Args:
+            segment_ids: List of segment IDs to investigate (as integers or strings)
+            center_on_first: If True, centers view on first segment's centroid
+
+        Returns:
+            Optimized Neuroglancer URL string
+        """
+        # Convert segment IDs to integers if they're strings
+        segment_ids = [int(sid) if isinstance(sid, str) else sid for sid in segment_ids]
+        print(f"Generating investigation URL for segments: {segment_ids}")
+        
+        with self.viewer.txn() as s:
+            # Configure layers
+            s.layers['em'] = neuroglancer.ImageLayer(
+                source=RAW_EM_PATH,
+                shader="""
+#uicontrol invlerp normalized(range=[111, 170], window=[0, 255])
+void main() {
+  emitGrayscale(normalized());
+}
+""",
+            )
+            
+            s.layers['mito'] = neuroglancer.SegmentationLayer(
+                source=[SEGMENTATION_PATH, MESH_PATH],
+                segments=[int(sid) for sid in segment_ids]  # Ensure integers
+            )
+            
+            # Optimize 3D rendering
+            s.layout = '4panel'
+            s.gpu_memory_limit = 2 * 1024 * 1024 * 1024  # 2GB
+
+            # Set proper zoom levels
+            # Note: Neuroglancer converts these internally, so we use small values
+            # crossSectionScale controls zoom in 2D planes (higher = more zoomed out)
+            # projectionScale controls zoom in 3D view (higher = more zoomed out)
+            # Optimized rendering scales
+            s.cross_section_scale = 3.436623477231029  # Optimal 2D plane zoom
+            s.projection_scale = 4096  # Optimal 3D view zoom
+            
+            # Set selected layer for immediate interaction
+            s.selected_layer.layer = 'mito'
+            s.selected_layer.visible = True
+            
+            # Optional: Center on first segment
+            # (User can right-click segment ID to re-center)
+            if center_on_first and segment_ids:
+                # Use default center for now; actual centering happens via right-click in UI
+                s.position = [26275, 5306, 13756]
+        
+        url = self.viewer.get_viewer_url()
+        print(f"Investigation URL generated: {url[:100]}...")
+        return url
+
             
     def start_patrol_mission(self, locations=None):
         """

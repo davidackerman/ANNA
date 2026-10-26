@@ -2,6 +2,10 @@
 
 ANNA is an active vision agent for EM proofreading that uses **Visual Language Models (VLMs)** to visually inspect data and **Kinetic Proofreading** (3D orbits) to make decisions via Gemini 1.5 Pro.
 
+![ANNA's views of segment 147 beside its investigation report](docs/images/investigation-147.jpg)
+
+*Segment 147 in the public HeLa dataset jrc_hela-2: the agent's Neuroglancer views beside its verdict, quoted from investigations/147_359/report.md.*
+
 ## Setup
 
 1.  **Initialize Environment**:
